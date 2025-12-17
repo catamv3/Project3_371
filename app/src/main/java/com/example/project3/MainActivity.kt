@@ -199,7 +199,7 @@ fun KodableKidsApp(
             route = Screen.Game.route,
             arguments = listOf(
                 navArgument("level") { type = NavType.IntType },
-                navArgument("gameNumber") { type = NavType.IntType }
+                    navArgument("gameNumber") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val level = backStackEntry.arguments?.getInt("level") ?: 1

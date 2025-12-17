@@ -8,8 +8,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-enum class ThemePreference { SYSTEM, LIGHT, DARK }
-
 /**
  * Repository for app settings backed by DataStore.
  */
