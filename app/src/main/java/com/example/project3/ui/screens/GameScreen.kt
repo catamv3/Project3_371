@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -167,6 +168,7 @@ fun GameScreen(
                 targetPosition = targetPosition,
                 obstacles = obstacles,
                 gridSize = if (level == 1) 4 else 5,
+                isDarkTheme = isSystemInDarkTheme(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(0.50f)
@@ -287,6 +289,7 @@ private fun GameGrid(
     targetPosition: Pair<Int, Int>,
     obstacles: List<Pair<Int, Int>>,
     gridSize: Int,
+    isDarkTheme: Boolean,
     modifier: Modifier = Modifier
 ) {
     // Animation for character movement
@@ -303,7 +306,9 @@ private fun GameGrid(
 
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = GridBackground),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDarkTheme) GridBackgroundDark else GridBackground
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
@@ -321,6 +326,7 @@ private fun GameGrid(
                             isCharacter = x == animatedX && y == animatedY,
                             isTarget = x == targetPosition.first && y == targetPosition.second,
                             isObstacle = obstacles.contains(Pair(x, y)),
+                            isDarkTheme = isDarkTheme,
                             modifier = Modifier.weight(1f).aspectRatio(1f)
                         )
                     }
@@ -338,6 +344,7 @@ private fun GridCell(
     isCharacter: Boolean,
     isTarget: Boolean,
     isObstacle: Boolean,
+    isDarkTheme: Boolean,
     modifier: Modifier = Modifier
 ) {
     val scale by animateFloatAsState(
@@ -351,16 +358,16 @@ private fun GridCell(
             .clip(RoundedCornerShape(8.dp))
             .background(
                 when {
-                    isCharacter -> CharacterColor
-                    isTarget -> TargetColor
-                    isObstacle -> ObstacleColor
-                    else -> PathColor
+                    isCharacter -> if (isDarkTheme) CharacterColorDark else CharacterColor
+                    isTarget -> if (isDarkTheme) TargetColorDark else TargetColor
+                    isObstacle -> if (isDarkTheme) ObstacleColorDark else ObstacleColor
+                    else -> if (isDarkTheme) PathColorDark else PathColor
                 }
             )
             .scale(scale)
             .border(
                 width = 1.dp,
-                color = Color.Gray.copy(alpha = 0.3f),
+                color = if (isDarkTheme) Color.Gray.copy(alpha = 0.5f) else Color.Gray.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(8.dp)
             ),
         contentAlignment = Alignment.Center
