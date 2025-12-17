@@ -198,6 +198,7 @@ layout notification_template_part_chronometer
 layout notification_template_part_time
 mipmap ic_launcher
 mipmap ic_launcher_round
+raw background_music
 string androidx_startup
 string app_name
 string btn_sign_in

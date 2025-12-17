@@ -20,12 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.project3.data.entities.User
 import com.example.project3.ui.theme.*
+import com.example.project3.utils.BackgroundMusicManager
 import com.example.project3.viewmodels.GameCommand
 import com.example.project3.viewmodels.GameState
 import com.example.project3.viewmodels.GameViewModel
@@ -61,6 +63,32 @@ fun GameScreen(
     val attempts by gameViewModel.attempts.collectAsStateWithLifecycle()
 
     var dialogState by remember { mutableStateOf<GameResultDialog?>(null) }
+
+    // Background music manager
+    val context = LocalContext.current
+    val musicManager = remember { BackgroundMusicManager(context) }
+
+    // Clean up music when screen is disposed
+    DisposableEffect(Unit) {
+        onDispose {
+            musicManager.release()
+        }
+    }
+
+    // Control music based on game state
+    LaunchedEffect(gameState) {
+        when (gameState) {
+            is GameState.Playing -> {
+                musicManager.startMusic()
+            }
+            is GameState.Won, is GameState.Failed -> {
+                musicManager.stopMusic()
+            }
+            else -> {
+                // Do nothing for NotStarted and Ready states
+            }
+        }
+    }
 
     // Initialize game when screen loads
     LaunchedEffect(level, gameNumber) {
